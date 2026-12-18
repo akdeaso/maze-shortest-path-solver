@@ -20,12 +20,19 @@ Technique, per maze:
     contact between the two marked regions.  Once a third of the maze
     has been visited the grid is converted to a list of ints, whose
     indexing is faster than bytearray indexing for the remaining work.
+
+    The switch is deliberately late (frontier at least 64 cells and
+    depth at least 24): narrow corridor mazes, where a pure bitset BFS
+    times out, keep the cheap one-directional search, and only mazes
+    whose frontier proves the search will be wide pay for maintaining
+    a second frontier from E.
 """
 
 import os
 
-# Byte translation for the monotone DP: open cells become '1', the rest '0',
-# so int(row, 2) is the row's open-cell bitmask.
+# Byte translation for the monotone DP: open cells ('.'=46, 'S'=83,
+# 'E'=69) become '1', the rest '0', so int(row, 2) is the row's
+# open-cell bitmask with the leftmost column as the highest bit.
 _TO_BITS = bytes(49 if b in (46, 83, 69) else 48 for b in range(256))
 
 
